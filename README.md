@@ -88,6 +88,12 @@ git push origin android-v1.0.0-build1
 
 标签触发工作流，缺少签名密钥时直接失败。只有构建、测试、Lint、签名验证成功后，publish Job 才创建 Release。Release 上传 APK/AAB 与校验文件；mapping 保留在 Actions artifact 中。后续版本同时更新 `app/build.gradle.kts` 中的 versionCode/versionName、工作流产物命名和文档。每次更新 versionCode 必须递增。
 
+## 1.3 CI Fix 3：Kotlin 编译错误
+
+第三次 Actions 已通过 SDK 安装和 Gradle 启动，但 Kotlin 编译发现 `ExtraLesson` 未定义及课程 `Period` 类型名称冲突。CI Fix 3 将数据模型统一为已定义的 `Extra`，Room 对 Extra 记录显式编码/解码，并在课程编辑器中显式使用 `com.nailong.app.domain.Period`。同时添加 Extra 的 Room 持久化回归测试。该修复尚需新的 GitHub Actions 编译结果确认。
+
+本次 Git 提交描述：`fix(android): 修复 Extra 数据模型与课程 Period 类型冲突`
+
 ## 2. 本地 Android Studio
 
 安装支持 AGP 9.0 的 Android Studio，配置 JDK 17、Android SDK API 36 与 Build Tools 36.0.0。首次同步需要网络。

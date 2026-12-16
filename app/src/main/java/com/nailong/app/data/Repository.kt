@@ -55,7 +55,7 @@ class Repository(context:Context){
         rows("course",d.courses,{it.id},{codec.encodeToString(it)})
         rows("subject",d.subjects,{it.id},{codec.encodeToString(it)})
         rows("change",d.changes,{it.id},{codec.encodeToString(it)})
-        rows("extra",d.extras,{it.id},{codec.encodeToString(it)})
+        d.extras.forEachIndexed { index, item -> add(Record("extra", item.id, index, codec.encodeToString(item))) }
         rows("event",d.events,{it.id},{codec.encodeToString(it)})
         rows("folder",d.folders,{it.id},{codec.encodeToString(it)})
         rows("note",d.notes,{it.id},{codec.encodeToString(it)})
@@ -67,6 +67,6 @@ class Repository(context:Context){
     private inline fun <reified T> List<Record>.of(kind:String):List<T> = filter{it.kind==kind}.map{codec.decodeFromString<T>(it.payload)}
     private fun decode(r:List<Record>):Data{
         val s=r.of<Data>("state").singleOrNull()?:Data()
-        return s.copy(semesters=r.of("semester"),courses=r.of("course"),courseSubjects=r.of("subject"),changes=r.of("change"),extraLessons=r.of("extra"),events=r.of("event"),folders=r.of("folder"),notes=r.of("note"),studyTasks=r.of("task"),taskListRecords=r.of("list"),examRecords=r.of("exam"),focusRecords=r.of("focus"))
+        return s.copy(semesters=r.of("semester"),courses=r.of("course"),courseSubjects=r.of("subject"),changes=r.of("change"),extraLessons=r.of<Extra>("extra"),events=r.of("event"),folders=r.of("folder"),notes=r.of("note"),studyTasks=r.of("task"),taskListRecords=r.of("list"),examRecords=r.of("exam"),focusRecords=r.of("focus"))
     }
 }

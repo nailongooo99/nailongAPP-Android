@@ -93,7 +93,7 @@ import kotlinx.coroutines.withContext
     var name by remember{mutableStateOf(s.name)};var start by remember{mutableStateOf(s.startDate)};var end by remember{mutableStateOf(s.endDate)}
     var periods by remember{mutableStateOf(s.periods.joinToString("\n"){it.start+"-"+it.end})};var holidays by remember{mutableStateOf(s.holidays.joinToString("\n"))}
     var remove by remember{mutableStateOf(false)}
-    Editor("学期",close,{guard(vm){val p=periods.lines().filter{it.isNotBlank()}.mapIndexed{i,v->val a=v.trim().split("-");require(a.size==2);Period(i+1,a[0],a[1])};val term=s.copy(name=name,startDate=start,endDate=end,periods=p,holidays=holidays.lines().map{it.trim()}.filter{it.isNotBlank()});vm.change({it.copy(semesters=it.semesters.upsert(term){x->x.id},activeSemesterID=term.id)},close)}}){
+    Editor("学期",close,{guard(vm){val p=periods.lines().filter{it.isNotBlank()}.mapIndexed{i,v->val a=v.trim().split("-");require(a.size==2);com.nailong.app.domain.Period(i+1,a[0],a[1])};val term=s.copy(name=name,startDate=start,endDate=end,periods=p,holidays=holidays.lines().map{it.trim()}.filter{it.isNotBlank()});vm.change({it.copy(semesters=it.semesters.upsert(term){x->x.id},activeSemesterID=term.id)},close)}}){
         Field("学期名称",name,{name=it});Field("开始日期 YYYY-MM-DD",start,{start=it});Field("结束日期",end,{end=it});Field("节次（每行 HH:mm-HH:mm）",periods,{periods=it},true);Field("停课日期（每行一个）",holidays,{holidays=it},true)
         if(vm.data.value?.semesters?.any{it.id==s.id}==true)TextButton(onClick={remove=true}){Text("删除学期")}
     }

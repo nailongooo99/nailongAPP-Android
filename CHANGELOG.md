@@ -7,3 +7,11 @@
 - 添加 GitHub Actions Release 构建、R8 Full、签名校验、APK/AAB 与发布工作流。
 - 91 项 Java 领域断言通过；Android 编译与真机验收未执行。
 - 功能差距和限制见 `docs/FEATURE-PARITY.md`、`docs/BUILD-VALIDATION.md`。
+
+## CI Fix 3 — Kotlin 类型错误修复
+
+- `Data.extraLessons` 改为引用项目已定义的可序列化 `Extra` 类型，消除 `ExtraLesson` 未定义造成的连锁类型推断错误。
+- Room 仓库对 `Extra` 记录采用显式类型编码/解码，避免泛型推断依赖错误类型。
+- 学期编辑器显式引用 `com.nailong.app.domain.Period`，消除 `java.time.Period` 与课程节次模型的名称冲突。
+- 增加 Android Room 集成回归断言：保存并重新加载 Extra 记录。
+- 不变更包名、应用版本、最低 SDK、UI、业务规则或 R8 Release 设置。

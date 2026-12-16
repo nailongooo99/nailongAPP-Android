@@ -32,7 +32,7 @@ val standardPeriods = listOf("08:00-08:45","08:55-09:40","10:00-10:45","10:55-11
 @Serializable data class Prefs(val reminders:Boolean=false,val reminderMinutes:Int=10,val calendarSync:Boolean=false,val liveActivities:Boolean=false,val autoLive:Boolean=false,val liveLead:Int=10,val widgetPrivate:Boolean=false,val appearance:String="system",val accent:String="#6F83BC",val appLock:Boolean=false,val timetable:TimetableTheme?=null,val lockMethods:List<String>?=null,val schoolTimeZone:String?=null,val customTabs:List<String>?=null,val spotlightEnabled:Boolean?=null,val defaultTaskFilter:String?=null,val startupTab:String?=null,val tabDisplayMode:String?=null,val dynamicColor:Boolean=true)
 @Serializable data class Data(
     val semesters:List<Semester> = emptyList(),val activeSemesterID:String?=null,val courses:List<Course> = emptyList(),
-    val changes:List<Change> = emptyList(),val extraLessons:List<ExtraLesson>?=null,val events:List<Event> = emptyList(),
+    val changes:List<Change> = emptyList(),val extraLessons:List<Extra>?=null,val events:List<Event> = emptyList(),
     val timerSession:Timer?=null,val folders:List<Folder> = emptyList(),val notes:List<Note> = emptyList(),
     val settings:Prefs=Prefs(),val courseSubjects:List<Subject>?=null,val studyTasks:List<Task>?=null,
     val taskListRecords:List<TaskList>?=null,val examRecords:List<Exam>?=null,val focusRecords:List<Focus>?=null

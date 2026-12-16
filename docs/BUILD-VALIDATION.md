@@ -34,3 +34,19 @@ Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.1.0 安装方式。真�
 - 根据官方发行文档选用 AGP 9.0.1 / Gradle 9.1.0 / JDK 17 / 内置 Kotlin 2.2.10 / KSP 2.3.4；Compose BOM 2025.12.00、Activity Compose 1.12.2、Lifecycle 2.10.0，降低依赖要求高于 API 36 的风险。其他依赖、签名、R8、业务源码与 UI 源码保持不变。
 - 两个工作流统一 SDK 稳定通道及 Gradle 版本；Gradle 命令增加 `--stacktrace` 便于后续定位。
 - 版本依据为官方文档，不等同于实际 Maven 解析或 SDK 安装成功。当前环境仍无完整 Android 工具链；Actions 构建、Lint、R8、签名、设备测试继续待验证。
+
+## CI Fix 3：Kotlin 编译错误
+
+第三次 Actions 已成功完成 SDK 安装、Gradle 启动、资源处理及 KSP 任务，失败发生于 `compileDebugKotlin` / `compileReleaseKotlin`。
+
+日志根因：
+1. `Models.kt` 声明 `List<ExtraLesson>`，但 Android 领域模型实际定义 `Extra`。后续 `Domain.kt`、`Repository.kt` 和 `Courses.kt` 报出的多个类型推断错误均为该未解析类型的级联错误。
+2. `Courses.kt` 同时导入 `java.time.*`，无限定名 `Period(...)` 可能解析到 `java.time.Period`，而其构造方式与项目课程节次模型不匹配。
+
+本次修复：
+- `Data.extraLessons` 使用 `List<Extra>?`。
+- Room 对 Extra 记录使用显式 `Extra` 类型编码/解码。
+- 课程编辑器显式构造 `com.nailong.app.domain.Period`。
+- 添加 Extra 的 Room 持久化集成回归断言。
+
+本环境没有 Kotlin 编译器或 Android SDK，尚不能声称 Kotlin 编译通过；需要新的 Actions 验证后续编译器诊断。Java 91 项领域测试不受影响。
