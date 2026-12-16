@@ -1,0 +1,27 @@
+# 构建与测试记录
+
+交付：Android 1.0.0 Build 1 源码候选版。
+
+## 本环境实际执行
+
+- 读取原始 iOS ZIP（83 个文件），对照原 README、领域模型、导出/备份服务、系统入口与设备验收清单。
+- `bash Scripts/test-domain.sh`：使用 JDK `javac` 编译实际被 Android Kotlin 调用的 `SchoolRules.java`，**91 项断言通过**。覆盖周次、星期、学期边界、日期时间、任务今天筛选、重复日期、DST、重叠区间、计时结束边界。
+- 三个原始课表模板通过原始 JSON Schema（Draft 2020-12）校验。
+- 11 个 XML 文件可解析；2 个 GitHub Actions YAML 文件可解析；JSON 文件可解析；Shell 脚本 `bash -n` 通过。
+- 源码人工复核：事务更新、路径限制、提醒取消、重复任务、防循环文件夹、签名密钥处理、应用锁小组件隐私。
+
+## 未执行 / 阻塞
+
+当前环境没有 Android SDK、Gradle、Kotlin 编译器、ADB、Android 模拟器或实体设备；网络依赖下载不可用。未执行 Kotlin/Compose 类型检查、Room KSP、Android Lint、APK/AAB 构建、R8、签名、安装或 UI 测试。Kotlin 测试及 Room 仪器测试已经编写，但结果为**未运行**，不计入 91 项。
+
+Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.4.1 安装方式。真实签名密钥由用户提供。依赖版本根据官方 Compose/AGP 文档选择，未实际解析验证。初次 Actions 可能出现需要修复的编译、依赖或 Lint 错误。
+
+## 已知实现风险
+
+- 功能对照表中标注的部分/待开发项目尚未达到 iOS 等价；不能将源码候选版直接发行。
+- Room 为记录级 JSON，尚无 SQL 分页/FTS；笔记草稿不是正式后台增量保存。
+- 系统分享未确认时不保证进程终止后保留；应用锁重新组合可能影响外部选择器返回，需要真机复核。
+- SAF 云盘写入/持久权限、Android ZIP 与真实 iOS FolderManifest 兼容尚未实测。
+- 恢复失败后可能遗留未引用附件；保留旧附件以避免破坏历史。备份明文，不是独立加密存储。
+- 通知和小组件受系统调度、OEM、权限及强制停止限制；当前提醒只预排有限窗口，长时间不打开应用可能漏掉后续提醒。
+- API 37 的系统行为与全部品牌兼容性尚未验证。

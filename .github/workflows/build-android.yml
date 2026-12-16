@@ -1,0 +1,102 @@
+name: nailong · Android Release
+on:
+  push:
+    branches: [main, master]
+    tags: ['android-v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NAILONG_STORE_PASSWORD: ${{ secrets.NAILONG_STORE_PASSWORD }}
+      NAILONG_KEY_ALIAS: ${{ secrets.NAILONG_KEY_ALIAS }}
+      NAILONG_KEY_PASSWORD: ${{ secrets.NAILONG_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.1'
+      - name: Configure release signing
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NAILONG_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            : "${NAILONG_STORE_PASSWORD:?Missing store password}"
+            : "${NAILONG_KEY_ALIAS:?Missing key alias}"
+            : "${NAILONG_KEY_PASSWORD:?Missing key password}"
+            umask 077
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nailong.jks"
+            echo "NAILONG_KEYSTORE=$RUNNER_TEMP/nailong.jks" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then
+            echo "A tagged release requires your permanent signing key." >&2
+            exit 1
+          else
+            echo "No signing key: release output will be unsigned and not installable."
+          fi
+      - name: Test and build R8 release
+        run: bash Scripts/build-android.sh
+      - name: Collect and verify output
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
+          if [[ -n "${NAILONG_KEYSTORE:-}" ]]; then
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk"
+            cp "$apk" dist/nailong-1.0.0-build1-release.apk
+          else
+            cp "$apk" dist/nailong-1.0.0-build1-release-unsigned.apk
+          fi
+          cp app/build/outputs/bundle/release/*.aab dist/
+          test -s app/build/outputs/mapping/release/mapping.txt
+          cp app/build/outputs/mapping/release/mapping.txt dist/
+          (cd dist && sha256sum *.apk *.aab mapping.txt > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nailong-android-release
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-reports
+          path: |
+            app/build/reports/
+            app/schemas/
+          if-no-files-found: warn
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nailong.jks"
+  publish:
+    if: startsWith(github.ref, 'refs/tags/android-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nailong-android-release
+          path: dist
+      - name: Publish signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f dist/nailong-1.0.0-build1-release.apk
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes dist/*.apk dist/*.aab dist/SHA256SUMS.txt
