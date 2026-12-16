@@ -50,3 +50,15 @@ Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.1.0 安装方式。真�
 - 添加 Extra 的 Room 持久化集成回归断言。
 
 本环境没有 Kotlin 编译器或 Android SDK，尚不能声称 Kotlin 编译通过；需要新的 Actions 验证后续编译器诊断。Java 91 项领域测试不受影响。
+
+## CI Fix 4：Room Schema / KSP
+
+第四次 Actions 日志的可见堆栈落在 Room `DatabaseBundle.deserialize` → `SchemaBundle.deserialize` → `Database.exportSchema`，说明故障点已经从应用 Kotlin 类型解析转移到 Room schema export。当前用户粘贴的摘录未包含堆栈顶部异常消息，不能确定具体 JSON 字段或文件是否损坏。
+
+本次采用官方 Room Gradle Plugin 2.8.4：
+- 根工程声明插件，app 模块应用插件。
+- `room { schemaDirectory("$projectDir/schemas") }` 取代手工 KSP `room.schemaLocation` 参数。
+- 继续 `exportSchema=true`，不通过关闭 Schema 导出来绕过错误。
+- Room Gradle Plugin 将 Schema 中间输出与版本控制目录分离，并在编译后汇总，避免手工参数将同一目录直接作为 processor 输入/输出。
+
+本次静态验证只能确认插件版本、插件应用和 DSL 配置一致；当前执行环境无 Android SDK、Gradle、Kotlin 编译器，因此未运行 KSP 或 Kotlin 编译。需新一轮 Actions 验证。若仍失败，必须获取 `DatabaseBundle.deserialize` 之前的第一条异常消息，以及 `app/schemas` 文件清单。

@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 val signingPath = System.getenv("NAILONG_KEYSTORE")
 val signingValues = listOf("NAILONG_STORE_PASSWORD", "NAILONG_KEY_ALIAS", "NAILONG_KEY_PASSWORD")
@@ -41,8 +42,12 @@ android {
         }
     }
     lint { abortOnError = true; checkReleaseBuilds = true }
+    room {
+        // Room Gradle Plugin isolates schema processor inputs/outputs per variant,
+        // then copies the generated schema into this version-controlled directory.
+        schemaDirectory("$projectDir/schemas")
+    }
 }
-ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.12.00"))

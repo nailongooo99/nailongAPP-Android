@@ -88,11 +88,26 @@ git push origin android-v1.0.0-build1
 
 标签触发工作流，缺少签名密钥时直接失败。只有构建、测试、Lint、签名验证成功后，publish Job 才创建 Release。Release 上传 APK/AAB 与校验文件；mapping 保留在 Actions artifact 中。后续版本同时更新 `app/build.gradle.kts` 中的 versionCode/versionName、工作流产物命名和文档。每次更新 versionCode 必须递增。
 
+## 1.4 CI Fix 4：Room Schema / KSP 导出配置
+
+第四次 Actions 已越过 SDK 安装、Gradle 初始化和前一轮 Kotlin 类型错误，失败堆栈进入 `DatabaseBundle.deserialize`、`SchemaBundle.deserialize`、`Database.exportSchema`。用户提供的日志摘录未包含最上方异常消息，因而无法确认是否另有损坏的旧 Schema JSON；本次针对可见的 Room Schema 输入/输出配置风险作最小修复。
+
+采用官方 Room Gradle Plugin（版本与 `room-compiler` / `room-runtime` 同为 2.8.4）：
+- 根 `build.gradle.kts` 增加 `androidx.room` 插件声明。
+- `app/build.gradle.kts` 应用 `androidx.room` 插件。
+- 在 `android {}` 内通过 `room { schemaDirectory("$projectDir/schemas") }` 管理 Schema。
+- 删除手工 `ksp { arg("room.schemaLocation", ...) }`，避免 KSP 直接把版本控制目录同时当作 processor 输入和输出。
+- Room Gradle Plugin 为各编译变体设置独立的中间 Schema 输出，再汇总复制到 `app/schemas`；`exportSchema=true` 保留，未关闭迁移 Schema 导出。
+
+该配置依据 Android 官方 Room Gradle Plugin 文档。仍需新一轮 Actions 验证 KSP 和 Room schema export；若再次失败，请提供 `DatabaseBundle.deserialize` 上方第一条 `e:` / `Caused by:` 异常消息及 schema 文件列表，以区分旧 schema 内容损坏与其他编译器错误。
+
+本次 Git 提交描述：`fix(build): 使用 Room Gradle Plugin 管理 KSP Schema 导出`
+
 ## 1.3 CI Fix 3：Kotlin 编译错误
 
 第三次 Actions 已通过 SDK 安装和 Gradle 启动，但 Kotlin 编译发现 `ExtraLesson` 未定义及课程 `Period` 类型名称冲突。CI Fix 3 将数据模型统一为已定义的 `Extra`，Room 对 Extra 记录显式编码/解码，并在课程编辑器中显式使用 `com.nailong.app.domain.Period`。同时添加 Extra 的 Room 持久化回归测试。该修复尚需新的 GitHub Actions 编译结果确认。
 
-本次 Git 提交描述：`fix(android): 修复 Extra 数据模型与课程 Period 类型冲突`
+本次 Git 提交描述：`fix(build): 使用 Room Gradle Plugin 管理 KSP Schema 导出`
 
 ## 2. 本地 Android Studio
 
