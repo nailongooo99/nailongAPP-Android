@@ -16,15 +16,15 @@
 | 应用名 / 包名 | nailong / `com.nailong.app` |
 | 版本 | 1.0.0，Android 独立 versionCode 1 |
 | 最低系统 | Android 13 / API 33 |
-| 编译 / 目标 | API 37 |
-| 构建 | AGP 9.2.0、Gradle 9.4.1、JDK 17、内置 Kotlin 2.3.10、KSP 2.3.6 |
-| UI | Compose BOM 2026.12.00、Material 3、动态色、浅/深色、宽屏 NavigationRail |
+| 编译 / 目标 | API 36 |
+| 构建 | AGP 9.0.1、Gradle 9.1.0、JDK 17、内置 Kotlin 2.2.10、KSP 2.3.4 |
+| UI | Compose BOM 2025.12.00、Material 3、动态色、浅/深色、宽屏 NavigationRail |
 | 架构 | ViewModel + 单向数据流 + 领域逻辑 + Repository + Room |
 | 存储 | 按业务记录保存的 Room SQLite；附件独立文件；事务校验 |
 | Release | R8 Full Mode、资源压缩、APK / AAB、mapping、SHA-256 |
 | 隐私 | 不申请全盘存储权限；不包含网络账号、分析 SDK、广告 SDK；OCR 为本地模型 |
 
-版本选择：采用官方 Compose BOM 2026.12.00 与支持 API 37 的 AGP 9.2.0 固定组合，不使用浮动版本；未实际下载依赖验证。Material 3 是唯一应用设计语言，未仿制 iOS。宽屏使用 NavigationRail，但未完成全部 Material 3 Expressive 组件和折叠屏铰链验收。数据库按记录保存复杂 JSON 载荷，不是完全关系化、按需加载的数据库。
+版本选择（CI Fix 2）：GitHub Actions 第 2 次运行报告 `platforms;android-37` 不可用，故统一采用 API 36、AGP 9.0.1、Gradle 9.1.0、Kotlin 2.2.10、KSP 2.3.4、Compose BOM 2025.12.00（Material 3 1.4）、Activity Compose 1.12.2 与 Lifecycle 2.10.0 的稳定基线，不使用浮动版本。该组合并非所有组件的最新版本，优先保证已发布工具链的兼容性；尚未实际下载依赖或完整编译验证。Material 3 是唯一应用设计语言，未仿制 iOS。宽屏使用 NavigationRail，但未完成全部 Material 3 Expressive 组件和折叠屏铰链验收。数据库按记录保存复杂 JSON 载荷，不是完全关系化、按需加载的数据库。
 
 ## 1. 新手：通过 GitHub Actions 构建
 
@@ -90,12 +90,12 @@ git push origin android-v1.0.0-build1
 
 ## 2. 本地 Android Studio
 
-安装支持 AGP 9.2 的 Android Studio，配置 JDK 17、Android SDK API 37 与 Build Tools 36.0.0。首次同步需要网络。
+安装支持 AGP 9.0 的 Android Studio，配置 JDK 17、Android SDK API 36 与 Build Tools 36.0.0。首次同步需要网络。
 
-本包没有未经验证的 Gradle Wrapper JAR；Actions 通过 setup-gradle 安装固定版本，电脑可安装 Gradle 9.4.1 后运行：
+本包没有未经验证的 Gradle Wrapper JAR；Actions 通过 setup-gradle 安装固定版本，电脑可安装 Gradle 9.1.0 后运行：
 
 ```bash
-gradle wrapper --gradle-version 9.4.1
+gradle wrapper --gradle-version 9.1.0
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
@@ -141,10 +141,13 @@ Windows 使用 `gradlew.bat`。生成的官方 Wrapper 文件（包括 JAR）应
 - `docs`：功能对照、测试报告、验收清单、原版课表格式。
 
 官方参考：
+- https://developer.android.com/about/versions/16/setup-sdk
+- https://developer.android.com/blog/posts/whats-new-in-the-jetpack-compose-december-release
+- https://developer.android.com/build/migrate-to-ksp
 - https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler
-- https://developer.android.com/build/releases/agp-9-2-0-release-notes
+- https://developer.android.com/build/releases/agp-9-0-0-release-notes
 - https://developer.android.com/build/migrate-to-built-in-kotlin
 - https://developer.android.com/develop/ui/compose/designsystems/material3
 - https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
 
-Git 提交描述：`feat(android): 初始化 nailong 原生 Android 迁移工程并加入 R8 Release 自动构建与数据迁移`
+Git 提交描述：`fix(ci): 统一 Android API 36 稳定构建工具链并保留 R8 Full 优化`

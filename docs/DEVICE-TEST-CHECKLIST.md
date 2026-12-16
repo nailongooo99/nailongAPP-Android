@@ -4,7 +4,7 @@
 - [ ] GitHub Actions 成功解析所有固定依赖，KSP 生成 Room schema，Kotlin/Compose 编译成功。
 - [ ] Java、Kotlin 单元测试、Lint、R8 Full Release 全通过；mapping.txt 非空。
 - [ ] 使用真实永久 JKS 签名，apksigner 校验，安装并冷启动；覆盖升级保留数据。
-- [ ] API 33、34、35、36、37；Pixel、三星、小米/Redmi、OPPO/一加/realme、vivo/iQOO、荣耀、兼容 APK 的华为系统。
+- [ ] API 33、34、35、36；API 37 及更高版本在可用设备上补测；Pixel、三星、小米/Redmi、OPPO/一加/realme、vivo/iQOO、荣耀、兼容 APK 的华为系统。
 - [ ] 平板、折叠屏、横竖屏、分屏、系统大字体、TalkBack、深色、动态颜色。
 - [ ] 不支持 APK 的 HarmonyOS NEXT 不作为兼容目标。
 
@@ -26,7 +26,7 @@
 - [ ] 课程通知、任务多提醒、计时通知、锁屏计时、计时停止与历史记录。
 - [ ] 应用锁系统认证/独立密码、错误次数限制、返回后台、旋转、系统选择器、分享、快捷入口。
 - [ ] 小组件隐私、锁定、计时刷新、桌面支持、快捷设置 Tile、系统分享文件/文字/链接。
-- [ ] Android 13 无最新系统能力时基础功能可用；Android 37 目标行为变更实测。
+- [ ] Android 13 无最新系统能力时基础功能可用；Android 16（API 36）目标行为变更实测。
 - [ ] 记录厂商和系统版本、复现步骤、实际结果；任何失败都不标记为正式发布通过。
 
 ## 尚未实现的功能

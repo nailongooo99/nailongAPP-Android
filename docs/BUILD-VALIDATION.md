@@ -14,7 +14,7 @@
 
 当前环境没有 Android SDK、Gradle、Kotlin 编译器、ADB、Android 模拟器或实体设备；网络依赖下载不可用。未执行 Kotlin/Compose 类型检查、Room KSP、Android Lint、APK/AAB 构建、R8、签名、安装或 UI 测试。Kotlin 测试及 Room 仪器测试已经编写，但结果为**未运行**，不计入 91 项。
 
-Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.4.1 安装方式。真实签名密钥由用户提供。依赖版本根据官方 Compose/AGP 文档选择，未实际解析验证。初次 Actions 可能出现需要修复的编译、依赖或 Lint 错误。
+Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.1.0 安装方式。真实签名密钥由用户提供。依赖版本根据官方 Compose/AGP 文档选择，未实际解析验证。初次 Actions 可能出现需要修复的编译、依赖或 Lint 错误。
 
 ## 已知实现风险
 
@@ -24,4 +24,13 @@ Gradle Wrapper JAR 未生成；CI 使用固定 Gradle 9.4.1 安装方式。真�
 - SAF 云盘写入/持久权限、Android ZIP 与真实 iOS FolderManifest 兼容尚未实测。
 - 恢复失败后可能遗留未引用附件；保留旧附件以避免破坏历史。备份明文，不是独立加密存储。
 - 通知和小组件受系统调度、OEM、权限及强制停止限制；当前提醒只预排有限窗口，长时间不打开应用可能漏掉后续提醒。
-- API 37 的系统行为与全部品牌兼容性尚未验证。
+- API 36 目标系统行为及更高版本的运行兼容性与全部品牌兼容性尚未验证。
+
+## CI Fix 2：构建环境修正
+
+- 第 1 次 Actions 失败：`setup-android@v3` 默认尝试安装废弃 `tools` 包；CI Fix 1 显式设置 `packages: 'platform-tools'`。
+- 第 2 次 Actions 失败：SDK 初始化已通过，但安装 `platforms;android-37` 失败，尚未进入 Gradle 构建。
+- 本次统一 `compileSdk = 36`、`targetSdk = 36`、`buildToolsVersion = "36.0.0"`，保留 `minSdk = 33`。
+- 根据官方发行文档选用 AGP 9.0.1 / Gradle 9.1.0 / JDK 17 / 内置 Kotlin 2.2.10 / KSP 2.3.4；Compose BOM 2025.12.00、Activity Compose 1.12.2、Lifecycle 2.10.0，降低依赖要求高于 API 36 的风险。其他依赖、签名、R8、业务源码与 UI 源码保持不变。
+- 两个工作流统一 SDK 稳定通道及 Gradle 版本；Gradle 命令增加 `--stacktrace` 便于后续定位。
+- 版本依据为官方文档，不等同于实际 Maven 解析或 SDK 安装成功。当前环境仍无完整 Android 工具链；Actions 构建、Lint、R8、签名、设备测试继续待验证。
