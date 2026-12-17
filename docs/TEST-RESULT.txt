@@ -1,0 +1,12 @@
+Local domain JVM result:
+JUnit version 4.13.2
+................
+Time: 0.2
+
+OK (16 tests)
+
+Kotlin PSI: Parsed 9 Kotlin files, 0 syntax errors.
+XML parser: App XML parsed: 6
+Shell: bash -n scripts/build-release.sh — exit 0
+COUI src diff: unchanged; coui-icons src diff: unchanged.
+Android Gradle compile: blocked during dependency resolution; APK/AAB not produced.

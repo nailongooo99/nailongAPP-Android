@@ -1,174 +1,75 @@
-# nailong · Android 1.0.0 (Build 1)
+# nailong · Android 1.0.0 (build 6)
 
-个人课程、日程、任务、笔记与专注工作空间。Android 原生迁移候选版，基于用户提供的 `nailong-v1.0.0-build6-ios27.2-source.zip`。原 iOS 工程未修改。
+个人课程、日程、任务、笔记、考试与专注工作空间。基于用户提供的 iOS v1.0.0 build 6 业务源码迁移；全新独立 Android 工程，不修改 iOS 源码。代码由 ChatGPT 辅助生成。
 
-> **交付状态：未经过 Android SDK/Gradle 完整编译、R8 构建或真机验收的源码候选版。**
-> 本次环境已运行 91 项 Java 学校时间/任务/计时领域断言；三个原版课表模板通过原版 JSON Schema 校验；XML、YAML 与脚本静态检查通过。Kotlin/Compose、Room KSP、签名和 Android 设备行为必须在 Actions 或 Android Studio 验证。功能差距见 `docs/FEATURE-PARITY.md`，不能将本版称为 iOS 全功能等价正式版。
+> **交付状态：Android 首轮迁移源码候选版，不是已完成真机验收的发行版。** 已执行真实 Kotlin/JVM 领域测试 16 项全部通过；Android 完整编译、R8 APK、安装和全部设备实测仍需 Actions 验证。见 [BUILD-VALIDATION.md](docs/BUILD-VALIDATION.md) 与逐功能 [MIGRATION-MATRIX.md](docs/MIGRATION-MATRIX.md)。
 
 ## 固定必看提示词
 
-请严格按照我的要求进行生成/修复，软件的所有ui等设计风格/语言都必须以谷歌最新设计样式为准，禁止使用其他设计语言！启用经过 R8 Full 优化的 Release 发布版本！如有疑问请先提出，如无疑问，请将优化后的最终完整项目文件zip打包发我，其他地方别动，禁止修改其他任何代码！。
+请严格按照我的要求进行生成/修复，软件的所有ui等设计风格/语言都我上传的COUI-Kit-main.zip项目中的样式为准，禁止使用其他设计语言！启用经过 R8 Full 优化的 Release 发布版本！如有疑问请先提出，如无疑问，请将优化后的最终完整项目文件zip打包发我，其他地方别动，禁止修改其他任何代码！。所写代码注并且我要提交git，请给我一句话概括git提交时的描述。注意必须要满足先前所有对话的逻辑要求。自己先测试一下代码是否正确运行，有没有逻辑漏洞等问题。注意适配所有品牌不同设备系统限制等。我是一个小白，请完整、详细的帮助我完成开发！
 
 ## 技术规格
 
-| 项目 | 版本/方案 |
-| --- | --- |
-| 应用名 / 包名 | nailong / `com.nailong.app` |
-| 版本 | 1.0.0，Android 独立 versionCode 1 |
-| 最低系统 | Android 13 / API 33 |
-| 编译 / 目标 | API 36 |
-| 构建 | AGP 9.0.1、Gradle 9.1.0、JDK 17、内置 Kotlin 2.2.10、KSP 2.3.4 |
-| UI | Compose BOM 2025.12.00、Material 3、动态色、浅/深色、宽屏 NavigationRail |
-| 架构 | ViewModel + 单向数据流 + 领域逻辑 + Repository + Room |
-| 存储 | 按业务记录保存的 Room SQLite；附件独立文件；事务校验 |
-| Release | R8 Full Mode、资源压缩、APK / AAB、mapping、SHA-256 |
-| 隐私 | 不申请全盘存储权限；不包含网络账号、分析 SDK、广告 SDK；OCR 为本地模型 |
+- 软件名：nailong；包名：`com.nailong.app`；最低 Android 13 / API 33。
+- 与所附 COUI Kit 版本相匹配：compileSdk 37.2、targetSdk 37、AGP 9.4.1、Kotlin 2.4.20、Jetpack Compose 1.13.0、Gradle 9.6.0。CI 使用 JDK 25，字节码目标 Java 17。
+- 原生 Kotlin + Compose，UI → ViewModel/StateFlow → 数据仓库 → SQLite，领域规则独立。采用单向数据流，文件 I/O 和数据库改写放在 IO dispatcher。
+- 直接纳入 COUI Kit commit `11b1546642e125d866fb90c87fe263cc871d9f08` 的 `coui` 与 `coui-icons`。两模块 src 原样复制，简化其 Maven 发布脚本而不改组件源码。保留 MPL 2.0 LICENSE、NOTICE 和商标说明。没有引入 Material 3 视觉组件。Android 13 使用库原生普通填色；14+ 在底栏使用支持的实时材质。系统日历、文件选择、生物识别等系统 UI 由设备自身绘制。
+- Release 使用 AGP `optimization { enable = true }`，R8 Full、资源压缩和优化默认规则；不添加全量 keep 规则。
+- 数据保存在应用私有目录；系统备份关闭；附件独立存放，单件最大 100 MB。支持系统分享和 SAF，无需所有文件访问权限。
 
-版本选择（CI Fix 2）：GitHub Actions 第 2 次运行报告 `platforms;android-37` 不可用，故统一采用 API 36、AGP 9.0.1、Gradle 9.1.0、Kotlin 2.2.10、KSP 2.3.4、Compose BOM 2025.12.00（Material 3 1.4）、Activity Compose 1.12.2 与 Lifecycle 2.10.0 的稳定基线，不使用浮动版本。该组合并非所有组件的最新版本，优先保证已发布工具链的兼容性；尚未实际下载依赖或完整编译验证。Material 3 是唯一应用设计语言，未仿制 iOS。宽屏使用 NavigationRail，但未完成全部 Material 3 Expressive 组件和折叠屏铰链验收。数据库按记录保存复杂 JSON 载荷，不是完全关系化、按需加载的数据库。
+## GitHub Actions（新手一步一步）
 
-## 1. 新手：通过 GitHub Actions 构建
+1. 解压本文件，将 **nailong-android 目录内**全部文件上传到一个新的 Android 仓库根目录。不要覆盖已有 iOS 仓库。确认隐藏目录 `.github/workflows/`、`.gitignore` 与 Gradle Wrapper jar 均包含。
+2. 在仓库 Actions 页面启用工作流；推送 main/master 或点击 **nailong · Android build → Run workflow**。
+3. 工作流安装指定 SDK，执行单元测试、Lint、Debug 构建、R8 Release 构建、AAB 构建。成功后在该次运行的 Artifacts 下载 `nailong-android-运行编号`。
+4. 未配置正式签名时，Debug APK 可以测试安装，Release APK/AAB 为未签名构建，不能作为正式发布包直接升级。请勿使用每次变化的临时密钥发布。
+5. 配置长期固定密钥后重新构建，签名 APK 可安装；以后升级必须保持相同包名、签名密钥及递增 versionCode。
+6. 手动运行 **nailong · Android 13 emulator** 做 API 33 安装启动与 SQLite/备份回环测试；通过后仍需使用真机清单进行发行验收。
+7. 通过测试且配置签名后，推送 `v1.0.0-android.6` 标签；Actions 自动发布签名 APK 和 AAB 到 Releases。不要在未经验证的版本上推标签。
 
-建议使用新的 Android 仓库，或在原仓库创建 `android` 分支。不要直接删除原 iOS 文件。若使用 `android` 分支，请手动运行 Actions，或把分支名添加到工作流触发列表。
+### 正式签名
 
-1. 解压 ZIP。将 `nailong-android-v1.0.0-build1` 目录**内部**所有文件上传到仓库根目录（包括 `.github`、`.gitignore`）。
-2. 打开 GitHub 仓库的 Actions → `nailong · Android Release` → Run workflow。
-3. 工作流会安装 JDK、Android SDK、Gradle，先运行 Java 领域测试、Kotlin 单元测试和 Lint，再构建 R8 Release APK/AAB。
-4. 构建成功后，在该次运行底部 Artifacts 下载 `nailong-android-release`。若无签名密钥，APK 文件名含 `unsigned`，不能直接安装。
-5. `validation-reports` 包含测试、Lint、Room 生成的 schema（如成功生成）。将首次生成的 `app/schemas/` 纳入 Git 管理，供以后数据库迁移使用。
-6. 手动运行 `nailong · Emulator acceptance`，执行 API 33 和 API 36 的 Room 集成测试。它是独立工作流，未被自动发行门禁调用。
-7. 按 `docs/DEVICE-TEST-CHECKLIST.md` 验收。首次构建如失败，保存 Actions 完整错误日志，先修复再发版。
-
-### 1.1 创建永久签名密钥（仅首次）
-
-在安装了 JDK 的电脑终端执行：
+第一次创建长期密钥：
 
 ```bash
 keytool -genkeypair -v -keystore nailong-release.jks -alias nailong -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-妥善保管密钥和密码，**永远不要把 JKS 或密码提交 Git**。签名密钥丢失将无法用同一包名正常覆盖安装个人发行版。建议离线备份两份。
-
-Linux：
-
-```bash
-base64 -w 0 nailong-release.jks
-```
-
-macOS：
-
-```bash
-base64 -i nailong-release.jks | tr -d '\n'
-```
-
-Windows PowerShell：
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("nailong-release.jks"))
-```
-
 在 GitHub 仓库 Settings → Secrets and variables → Actions → New repository secret 添加：
+- `ANDROID_KEYSTORE_BASE64`：JKS/PKCS12 文件的单行 Base64（Linux: `base64 -w0 nailong-release.jks`；macOS: `base64 -i nailong-release.jks | tr -d '\n'`）。
+- `ANDROID_KEYSTORE_PASSWORD`：密钥库密码。
+- `ANDROID_KEYSTORE_ALIAS`：别名，如 nailong。
+- `ANDROID_KEY_PASSWORD`：私钥密码。
 
-| Secret | 值 |
-| --- | --- |
-| `NAILONG_KEYSTORE_BASE64` | JKS 文件的完整 Base64 |
-| `NAILONG_STORE_PASSWORD` | 密钥库密码 |
-| `NAILONG_KEY_ALIAS` | nailong（或你创建的别名） |
-| `NAILONG_KEY_PASSWORD` | 私钥密码 |
+**切勿**把密钥文件、密码或 Base64 上传到仓库、发送给他人。妥善离线备份密钥。
 
-重新运行构建。已签名 APK 将经过 `apksigner verify`，输出 `nailong-1.0.0-build1-release.apk`。未配置密钥的普通构建仅输出无签名产物，绝不使用临时 Debug 密钥伪装成正式发行。
+### 本地构建
 
-### 1.2 发布到 GitHub Releases
-
-先完成构建和真机测试，再在本地执行：
+使用能识别 Android SDK 37.2 与 AGP 9.4 的 Android Studio，安装对应 SDK 和 JDK 25。打开根目录，等待 Gradle 同步。
 
 ```bash
-git tag android-v1.0.0-build1
-git push origin android-v1.0.0-build1
-```
-
-标签触发工作流，缺少签名密钥时直接失败。只有构建、测试、Lint、签名验证成功后，publish Job 才创建 Release。Release 上传 APK/AAB 与校验文件；mapping 保留在 Actions artifact 中。后续版本同时更新 `app/build.gradle.kts` 中的 versionCode/versionName、工作流产物命名和文档。每次更新 versionCode 必须递增。
-
-## 1.4 CI Fix 4：Room Schema / KSP 导出配置
-
-第四次 Actions 已越过 SDK 安装、Gradle 初始化和前一轮 Kotlin 类型错误，失败堆栈进入 `DatabaseBundle.deserialize`、`SchemaBundle.deserialize`、`Database.exportSchema`。用户提供的日志摘录未包含最上方异常消息，因而无法确认是否另有损坏的旧 Schema JSON；本次针对可见的 Room Schema 输入/输出配置风险作最小修复。
-
-采用官方 Room Gradle Plugin（版本与 `room-compiler` / `room-runtime` 同为 2.8.4）：
-- 根 `build.gradle.kts` 增加 `androidx.room` 插件声明。
-- `app/build.gradle.kts` 应用 `androidx.room` 插件。
-- 在 `android {}` 内通过 `room { schemaDirectory("$projectDir/schemas") }` 管理 Schema。
-- 删除手工 `ksp { arg("room.schemaLocation", ...) }`，避免 KSP 直接把版本控制目录同时当作 processor 输入和输出。
-- Room Gradle Plugin 为各编译变体设置独立的中间 Schema 输出，再汇总复制到 `app/schemas`；`exportSchema=true` 保留，未关闭迁移 Schema 导出。
-
-该配置依据 Android 官方 Room Gradle Plugin 文档。仍需新一轮 Actions 验证 KSP 和 Room schema export；若再次失败，请提供 `DatabaseBundle.deserialize` 上方第一条 `e:` / `Caused by:` 异常消息及 schema 文件列表，以区分旧 schema 内容损坏与其他编译器错误。
-
-本次 Git 提交描述：`fix(build): 使用 Room Gradle Plugin 管理 KSP Schema 导出`
-
-## 1.3 CI Fix 3：Kotlin 编译错误
-
-第三次 Actions 已通过 SDK 安装和 Gradle 启动，但 Kotlin 编译发现 `ExtraLesson` 未定义及课程 `Period` 类型名称冲突。CI Fix 3 将数据模型统一为已定义的 `Extra`，Room 对 Extra 记录显式编码/解码，并在课程编辑器中显式使用 `com.nailong.app.domain.Period`。同时添加 Extra 的 Room 持久化回归测试。该修复尚需新的 GitHub Actions 编译结果确认。
-
-本次 Git 提交描述：`fix(build): 使用 Room Gradle Plugin 管理 KSP Schema 导出`
-
-## 2. 本地 Android Studio
-
-安装支持 AGP 9.0 的 Android Studio，配置 JDK 17、Android SDK API 36 与 Build Tools 36.0.0。首次同步需要网络。
-
-本包没有未经验证的 Gradle Wrapper JAR；Actions 通过 setup-gradle 安装固定版本，电脑可安装 Gradle 9.1.0 后运行：
-
-```bash
-gradle wrapper --gradle-version 9.1.0
-./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+bash scripts/build-release.sh
 ```
 
-Windows 使用 `gradlew.bat`。生成的官方 Wrapper 文件（包括 JAR）应提交 Git。可用 `bash Scripts/build-android.sh` 执行和 CI 一致的测试及 Release 构建。使用签名环境变量 `NAILONG_KEYSTORE`（JKS 路径）、`NAILONG_STORE_PASSWORD`、`NAILONG_KEY_ALIAS`、`NAILONG_KEY_PASSWORD` 生成已签名包。
+Windows 可运行 `gradlew.bat :app:assembleDebug`。输出在 `app/build/outputs/`；Release 脚本把 APK/AAB、映射表和校验和复制到 dist。签名可通过环境变量 KEYSTORE_FILE/KEYSTORE_PASSWORD/KEYSTORE_ALIAS/KEYSTORE_ALIAS_PASSWORD 注入。
 
-## 3. Android 功能入口
+## 迁移入口
 
-- 今天：今日课程、日程、今日/逾期/无日期任务、下一节课、专注。
-- 课程：学期、节次、停课日期、课程主档、课次规则、单双周、调课、额外加课、JSON 导入预览及 JSON/CSV/ICS/PNG 导出。
-- 日程：本地月历、任务与考试投影、个人日程、系统日历查询和系统编辑器。
-- 笔记：文件夹、搜索、标签、收藏/置顶、回收站、Markdown、草稿、历史、OCR、手写、前台录音、附件。
-- 更多：任务、考试、专注、收件箱、全局搜索、设置。
-- 设置：主题、导航、课表、学校时区、提醒、应用锁、备份与恢复。
-- 系统：桌面小组件、长按图标快捷入口、快捷设置专注 Tile、系统分享接收。
+- iOS **设置 → 导出完整 JSON 备份**，复制到 Android；Android 设置 → 导入备份 ZIP 或 iOS JSON → 选择合并/覆盖，先备份当前数据。Android 无法直接读取 Apple Core Data 数据库、iCloud 私有容器或 Apple Keychain。iOS 目录式 manifest 不能直接导入本候选版，请先从 iOS 导出完整 JSON。
+- 原课表 JSON v1 可从文件或复制 Markdown JSON 围栏导入，支持单/双周、停课、调课、加课、extraOnly，校验后写库。重导入同学期前明确选择替换。
+- Android ZIP 备份为独立 manifest + files 格式；本版不保证可被 iOS 直接识别。合并时同 ID 本机记录优先，覆盖恢复会更换全部数据。
+- 应用锁用系统强生物识别或屏幕锁实现，不迁移 iOS 密码；本地文件没有额外应用级独立加密。请自行保护导出的备份。
+- 课程提醒要求启用通知，精确时间需用户授权闹钟权限。无精确权限仍通过近似提醒，部分 OEM 省电策略、系统休眠、强制停止会延迟或取消提醒。应用不会要求忽略系统省电策略，不承诺所有设备完全一致。
 
-具体实现状态与未完成项见 `docs/FEATURE-PARITY.md`。本版不是所有功能均通过实机验证的发行版。
+## 工程结构
 
-## 4. iOS 数据迁移
+- app：Android 应用、业务页面、SQLite 仓库、系统集成、测试与原课表模板。
+- coui / coui-icons：原样纳入的 COUI 库源码（构建脚本按宿主用途精简）。
+- docs：功能迁移矩阵、JSON 格式、构建验证、真机测试清单。
+- scripts / .github：构建、R8 Release、签名、CI 与 Android 13 模拟器测试。
 
-先在 iOS 端导出完整 JSON 或 `.backup` 文件夹，**不要卸载原应用**。Android 的设置 → 备份与恢复 → 导入完整 JSON / 导入 iOS .backup 文件夹。默认合并，同 ID 保留本机；覆盖恢复需要确认并创建本地恢复点。课表 JSON 只含课程，使用课程页导入。
+## Git 提交描述
 
-- 课表 JSON v1 保留原模板、schema、周次和调课规则。
-- 完整 JSON 采用原 `BackupFile` 字段、ISO-8601 日期、Base64 附件。Android 本地附件独立保存，内联 JSON 导出附件总量限制 50 MB，导入文本限制 80 MB。
-- iOS `.backup` 读取 `FolderManifest`，转换 Swift 默认 2001 年参考日期，复制 `files/` 附件。此路径尚未用真实 iOS 文件夹备份实机验证。
-- Android 大型备份为 SAF 目录中的 `.backup.zip`（manifest + 独立附件），不是 iOS 原生 `.backup` 目录格式，iOS 不一定能读取。
-- Android 备份不转移设备锁凭据、系统日历授权、系统提醒标识或正在运行的计时。备份是明文，应妥善保管。
-- 原 Core Data SQLite 不直接跨平台读取；只通过受支持的导出格式迁移。恢复后检查数量、关联、附件和时间。
-
-## 5. 不同设备
-
-使用 Android 标准 API，不要求 GMS 账号或厂商私有权限。小米/Redmi、OPPO/一加/realme、vivo/iQOO、荣耀、华为兼容 Android APK 的系统、三星、Pixel 等仍需真机验证。HarmonyOS NEXT 等不运行 Android APK 的系统不在兼容范围。通知、精确闹钟、后台限制、系统日历、文件提供者、指纹/人脸、桌面组件支持情况以设备实际能力为准。拒绝权限时保留本地功能，不保证每个厂商的后台提醒准时。
-
-## 6. 目录
-
-- `app/src/main/java/com/nailong/app/domain`：领域模型、课表规则、校验、合并。
-- `data`：Room、附件、导出、iOS 文件夹备份读取。
-- `ui`：Compose 页面与 Material 3 组件。
-- `SystemLinks.kt`：通知、闹钟、小组件、系统日历、快捷设置。
-- `app/src/test` / `app/src/androidTest`：待 CI 执行的 Kotlin 与 Android 测试。
-- `Tests` / `Scripts`：已执行的 Java 领域测试、构建脚本。
-- `.github/workflows`：构建、签名、发布、模拟器测试。
-- `docs`：功能对照、测试报告、验收清单、原版课表格式。
-
-官方参考：
-- https://developer.android.com/about/versions/16/setup-sdk
-- https://developer.android.com/blog/posts/whats-new-in-the-jetpack-compose-december-release
-- https://developer.android.com/build/migrate-to-ksp
-- https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler
-- https://developer.android.com/build/releases/agp-9-0-0-release-notes
-- https://developer.android.com/build/migrate-to-built-in-kotlin
-- https://developer.android.com/develop/ui/compose/designsystems/material3
-- https://developer.android.com/topic/performance/app-optimization/enable-app-optimization
-
-Git 提交描述：`fix(ci): 统一 Android API 36 稳定构建工具链并保留 R8 Full 优化`
+`feat(android): 基于原生 Kotlin/Compose 与 COUI Kit 迁移 nailong 学习工作空间，新增 Android 13+ 适配、数据迁移及 R8 Full CI 发布构建`

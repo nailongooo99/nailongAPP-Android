@@ -1,7 +1,9 @@
 <resources>
-    <style name="Theme.Nailong" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#F7F8FC</item>
-    </style>
+  <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowActionModeOverlay">true</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowBackground">#F0F1F2</item>
+    <item name="android:windowSoftInputMode">adjustResize</item>
+  </style>
+  <string name="app_name">nailong</string>
 </resources>
