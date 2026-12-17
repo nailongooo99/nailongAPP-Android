@@ -89,7 +89,31 @@ class TodayWidget:AppWidgetProvider(){
         ids.forEach{id->manager.updateAppWidget(id,RemoteViews(c.packageName,R.layout.widget).apply{setTextViewText(R.id.widget_title,if(hidden)"nailong" else "今日安排");setTextViewText(R.id.widget_text,text);setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(c,0,SystemBridge.open(c,"今天"),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))})}
     }}
 }
-class QuickTile:TileService(){override fun onClick(){super.onClick();if(Build.VERSION.SDK_INT>=34)startActivityAndCollapse(PendingIntent.getActivity(this,0,SystemBridge.open(this,"专注"),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) else @Suppress("DEPRECATION") startActivityAndCollapse(SystemBridge.open(this,"专注"))}}
+class QuickTile : TileService() {
+    override fun onClick() {
+        super.onClick()
+        val intent = SystemBridge.open(this, "专注")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(
+                    this, 0, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+        } else {
+            startActivityOnAndroid13(intent)
+        }
+    }
+
+    // PendingIntent overload requires API 34; this fallback is only called on API 33.
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
+    @Suppress("DEPRECATION")
+    private fun startActivityOnAndroid13(intent: Intent) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(intent)
+        }
+    }
+}
 internal data class DeviceEvent(val title:String,val start:Instant,val end:Instant,val location:String)
 internal fun deviceEvents(c:Context,day:LocalDate,zone:ZoneId):List<DeviceEvent> {
     val from=day.atStartOfDay(zone).toInstant().toEpochMilli();val to=day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
