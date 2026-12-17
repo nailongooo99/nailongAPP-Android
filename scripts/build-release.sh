@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 if [[ -n "${KEYSTORE_FILE:-}" ]]; then
   : "${KEYSTORE_PASSWORD:?missing}" "${KEYSTORE_ALIAS:?missing}" "${KEYSTORE_ALIAS_PASSWORD:?missing}"
 fi
-./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease
+bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:bundleRelease
 mkdir -p dist
 cp app/build/outputs/apk/debug/*.apk dist/
 cp app/build/outputs/apk/release/*.apk dist/
