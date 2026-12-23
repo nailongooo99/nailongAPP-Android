@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         private set
     var message by mutableStateOf<String?>(null)
     var pendingImport by mutableStateOf<Data?>(null)
+    var pendingSchedule by mutableStateOf<Data?>(null)
     var reminders by mutableStateOf(false)
         private set
     var sync by mutableStateOf(false)
@@ -74,6 +75,46 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private val scheduleOpen = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && !busy) {
+            busy = true
+            io.execute {
+                val result = runCatching { contentResolver.openInputStream(uri)?.let(ScheduleFile::read) ?: error("无法读取课表") }
+                runOnUiThread {
+                    busy = false
+                    result.onSuccess { pendingSchedule = it }.onFailure { message = "课表导入失败：${it.message}" }
+                }
+            }
+        }
+    }
+    private val scheduleSave = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null && !busy) {
+            val snapshot = data
+            perform("课表已导出") {
+                val text = ScheduleFile.encode(snapshot)
+                contentResolver.openOutputStream(uri,"wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("无法打开目标文件")
+            }
+        }
+    }
+    fun importSchedule() { if (!busy && readFailure == null) scheduleOpen.launch(arrayOf("application/json","text/plain","application/octet-stream")) }
+    fun exportSchedule() { if (!busy && readFailure == null && data.term != null) scheduleSave.launch("nailong-schedule.json") }
+    fun parseSchedule(text: String) {
+        if (busy || readFailure != null) return
+        busy = true
+        io.execute {
+            val result = runCatching { ScheduleFile.decode(text) }
+            runOnUiThread {
+                busy = false
+                result.onSuccess { pendingSchedule = it }.onFailure { message = "课表导入失败：${it.message}" }
+            }
+        }
+    }
+    fun confirmSchedule() {
+        val incoming = pendingSchedule ?: return
+        runCatching { ScheduleFile.add(data,incoming) }.onSuccess {
+            if (commit(it, confirmedConflicts = true)) { pendingSchedule = null; message = "课表已作为新学期导入" }
+        }.onFailure { message = it.message ?: "导入失败" }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = DataStore(this)
@@ -90,10 +131,18 @@ class MainActivity : ComponentActivity() {
         if (::store.isInitialized && readFailure == null) refresh()
     }
     // Data writes are atomic. No new UI state is published until persistence succeeds.
-    fun commit(newData: Data, restoring: Boolean = false): Boolean {
+    fun commit(newData: Data, restoring: Boolean = false, confirmedConflicts: Boolean = false): Boolean {
         if (readFailure != null && !restoring) { message = "原数据读取失败，请先导入有效备份"; return false }
         return try {
-            val shouldSync = sync && (newData.terms != data.terms || newData.courses != data.courses || newData.activeTerm != data.activeTerm || restoring)
+            val shouldSync = sync && (newData.terms != data.terms || newData.courses != data.courses || newData.activeTerm != data.activeTerm ||
+                newData.changes != data.changes || newData.extras != data.extras || restoring)
+            if (!confirmedConflicts && !restoring && (newData.terms != data.terms || newData.courses != data.courses ||
+                newData.changes != data.changes || newData.extras != data.extras)) {
+                newData.copy(allowConflicts = true).validated()
+                val previous = data.terms.flatMap { Schedule.conflicts(data,it) }.map { (a,b) -> conflictIdentity(a,b) }.toSet()
+                val added = newData.terms.flatMap { Schedule.conflicts(newData,it) }.firstOrNull { (a,b) -> conflictIdentity(a,b) !in previous }
+                require(added == null) { "新增课程冲突：${added?.first?.course?.title} 与 ${added?.second?.course?.title}，${added?.first?.date}" }
+            }
             store.save(newData)
             data = newData
             readFailure = null

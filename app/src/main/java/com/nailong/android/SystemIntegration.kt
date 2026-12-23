@@ -56,7 +56,7 @@ object CalendarSync {
         check(permitted(context)) { "请先授权日历读写权限" }
         val calendarId = calendar(context,!clear) ?: return 0
         val resolver = context.contentResolver
-        val zone = ZoneId.systemDefault()
+        val zone = data.term?.zone ?: ZoneId.systemDefault()
         val desired = if (clear) emptyList() else Schedule.all(data)
         val existing = mutableMapOf<String,Long>()
         val duplicate = mutableListOf<Long>()
@@ -206,12 +206,13 @@ class CourseWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context,CourseWidget::class.java))
             if (ids.isEmpty()) return
-            val today = Schedule.on(data,now.toLocalDate())
+            val schoolNow = now.withZoneSameInstant(data.term?.schoolZone?.let(ZoneId::of) ?: now.zone)
+            val today = Schedule.on(data,schoolNow.toLocalDate())
             val current = Schedule.current(data,now)
             val upcoming = today.firstOrNull { it.begins(now.zone) > now.toInstant() }
             val shown = current ?: upcoming
             val views = RemoteViews(context.packageName,R.layout.course_widget)
-            views.setTextViewText(R.id.widget_date,now.format(DateTimeFormatter.ofPattern("M月d日")) + " · 今日 ${today.size} 节课")
+            views.setTextViewText(R.id.widget_date,schoolNow.format(DateTimeFormatter.ofPattern("M月d日")) + " · 今日 ${today.size} 节课")
             views.setTextViewText(R.id.widget_title,shown?.course?.title ?: if (today.isEmpty()) "今天没有课程" else "今日课程已结束")
             views.setTextViewText(R.id.widget_details,shown?.let { (if (current != null) "正在上课" else "下一节") + " · ${it.time}\n${it.course.location}" } ?: "点击打开 nailong")
             views.setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(context,30,Intent(context,MainActivity::class.java),

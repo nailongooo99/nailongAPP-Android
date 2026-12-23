@@ -1,3 +1,18 @@
+# 本次升级测试记录
+
+## 当前交付（2026-12-23）
+
+- 实际执行原版及修改后的 `./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease`，均在 Wrapper 下载阶段退出，退出码 1，`java.net.UnknownHostException: services.gradle.org`。
+- 当前 JDK 21，缺少项目要求的 JDK 25、Android SDK 37.2、ADB、Gradle 本地缓存。
+- 两个原始 iOS JSON 示例用 Python 标准库解析通过；与上传示例逐字节相同。不是 Android 导入运行测试。
+- app XML 与 GitHub Actions YAML 解析通过；原有 Manifest、Gradle、CI/Release 文件逐字节保持不变；COUI 和 COUI Icons 模块与上传 Kit 逐文件相同。
+- 新增 8 个 JVM JUnit 用例，原 11 个用例保留（备份版本负例调整为 schema 3），合计 19 个用例。未执行，不能写成通过。
+- 尚未验证：Kotlin 编译、Compose 布局、Debug/Lint/JUnit/R8 Release、安装升级、厂商适配、日历/闹钟/小组件及真机数据迁移。不可作为正式发行验收。
+
+详见 `UPGRADE_STATUS.md`。以下为上传项目既有测试记录，仅属于原版，不代表本次升级通过。
+
+---
+
 # nailong 验证记录
 
 ## 已执行

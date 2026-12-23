@@ -53,7 +53,7 @@ class ModelTest {
     @Test fun backupRoundTripAndVersion() {
         assertEquals(data,DataCodec.decode(DataCodec.encode(data)))
         assertEquals(Data(),DataCodec.decode(DataCodec.encode(Data())))
-        assertThrows(IllegalArgumentException::class.java) { DataCodec.decode(DataCodec.encode(data).replace("\"schema\":1","\"schema\":2")) }
+        assertThrows(IllegalArgumentException::class.java) { DataCodec.decode(DataCodec.encode(data).replace("\"schema\":2","\"schema\":3")) }
     }
     @Test fun noConflictBeforeOpeningDate() {
         val a = monday.copy(firstWeek = 1,lastWeek = 2,pattern = WeekPattern.ALL)
