@@ -1,9 +1,12 @@
 .gradle/
-.idea/
+.gradle-test/
 **/build/
 local.properties
+.idea/
+*.iml
 *.jks
 *.keystore
 signing.properties
-*.apk
-*.aab
+release/
+.DS_Store
+*nailong-keystore*.txt
